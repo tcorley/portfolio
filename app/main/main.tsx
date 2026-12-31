@@ -16,14 +16,35 @@ function detectPosture(forceSplit: boolean) {
       return segments[0].left === segments[1].left ? 'dual-landscape' : 'dual-portrait';
     }
 
-    // Some Android browsers expose only a single, spanned display.
-    const { width, height } = window.screen;
-    const long = Math.max(width, height);
-    const short = Math.min(width, height);
-    const duoSize = (long === 1114 && short === 720) || (long === 1104 && short === 768);
+    if (!navigator.maxTouchPoints) return undefined;
+
+    // Android display scaling changes CSS pixels. Compare the spanned panel
+    // resolution instead, allowing for the hinge and browser/system bars.
+    const { innerWidth, innerHeight, devicePixelRatio } = window;
+    const sideBySide = innerWidth > innerHeight;
+    const span = (sideBySide ? innerWidth : innerHeight) * devicePixelRatio;
+    const cross = (sideBySide ? innerHeight : innerWidth) * devicePixelRatio;
+    const matchesDuo = (panelWidth: number, panelHeight: number) => {
+      const fullWidth = panelWidth * 2;
+      const shortEdge = Math.min(screen.width, screen.height) * devicePixelRatio;
+      if (shortEdge > panelHeight + 4) return false;
+      return sideBySide
+        ? (Math.abs(span - fullWidth) <= 4 || (span >= fullWidth + 56 && span <= fullWidth + 100)) &&
+            cross >= panelHeight * 0.65 && cross <= panelHeight + 4
+        : Math.abs(cross - panelHeight) <= 4 &&
+            span >= fullWidth * 0.75 && span <= fullWidth + 100;
+    };
+    const isDuo = /Surface Duo/i.test(navigator.userAgent);
+    const hasBothPanels = span > 2000 && cross > 1100;
+    const long = Math.max(screen.width, screen.height);
+    const short = Math.min(screen.width, screen.height);
+    const defaultSize = (long === 1114 && short === 720) || (long === 1104 && short === 768);
+    const spansScreen = innerWidth >= screen.width * 0.9 && innerHeight >= screen.height * 0.6;
     if (
-      !navigator.maxTouchPoints || !duoSize ||
-      window.innerWidth < width * 0.9 || window.innerHeight < height * 0.6
+      !(defaultSize && spansScreen) &&
+      !(isDuo && hasBothPanels) &&
+      !matchesDuo(1350, 1800) &&
+      !matchesDuo(1344, 1892)
     ) {
       return undefined;
     }
