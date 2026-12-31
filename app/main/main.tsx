@@ -6,6 +6,31 @@ import './duo.css';
 // import { FeaturedWork } from '../components/featured-work';
 import { Socials } from '../components/socials';
 
+type SegmentedViewport = { segments?: readonly DOMRectReadOnly[] | null };
+
+function detectPosture(forceSplit: boolean) {
+  if (!forceSplit) {
+    const segments = (window as Window & { viewport?: SegmentedViewport }).viewport?.segments
+      ?? (window.visualViewport as (VisualViewport & SegmentedViewport) | null)?.segments;
+    if (segments?.length === 2) {
+      return segments[0].left === segments[1].left ? 'dual-landscape' : 'dual-portrait';
+    }
+
+    // Some Android browsers expose only a single, spanned display.
+    const { width, height } = window.screen;
+    const long = Math.max(width, height);
+    const short = Math.min(width, height);
+    const duoSize = (long === 1114 && short === 720) || (long === 1104 && short === 768);
+    if (
+      !navigator.maxTouchPoints || !duoSize ||
+      window.innerWidth < width * 0.9 || window.innerHeight < height * 0.6
+    ) {
+      return undefined;
+    }
+  }
+  return window.innerWidth > window.innerHeight ? 'dual-portrait' : 'dual-landscape';
+}
+
 function useDuoPosture() {
   const [params] = useSearchParams();
   const preview = params.get('duo-posture');
@@ -14,15 +39,21 @@ function useDuoPosture() {
   useEffect(() => {
     const across = matchMedia('(horizontal-viewport-segments: 2), (spanning: single-fold-vertical)');
     const stacked = matchMedia('(vertical-viewport-segments: 2), (spanning: single-fold-horizontal)');
-    const update = () => setPosture(across.matches ? 'dual-portrait' : stacked.matches ? 'dual-landscape' : undefined);
+    const update = () => {
+      if (across.matches) setPosture('dual-portrait');
+      else if (stacked.matches) setPosture('dual-landscape');
+      else setPosture(detectPosture(preview === 'auto'));
+    };
     update();
+    window.addEventListener('resize', update);
     across.addEventListener('change', update);
     stacked.addEventListener('change', update);
     return () => {
+      window.removeEventListener('resize', update);
       across.removeEventListener('change', update);
       stacked.removeEventListener('change', update);
     };
-  }, []);
+  }, [preview]);
 
   return preview === 'single' || preview === 'dual-portrait' || preview === 'dual-landscape'
     ? preview
