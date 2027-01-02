@@ -14,6 +14,14 @@ npm run dev
 ```
 Starts the dev server with HMR at `http://localhost:5173` (uses `--host` flag for network access)
 
+### Browser Testing and Cleanup
+
+- For iPhone Duo, use Safari in Xcode's iPhone Duo Simulator on the plain homepage. Check the outer and inner displays separately and shut down any simulator you started. Chrome emulation, Surface Duo dimensions, and an inactive display capture do not verify iPhone Duo support.
+- Use Google's [Chrome for Testing](https://developer.chrome.com/docs/automation-and-testing/chrome-for-testing) headlessly with an isolated test profile. For Playwright's bundled Chrome for Testing, use `chromium.launch({ channel: 'chromium', headless: true })`. Do not use `channel: 'chrome'` (regular Chrome) or the user's personal browser session.
+- Open a visible browser only for a requested preview or a check that requires it. Reuse the test window rather than opening one per viewport.
+- Always clean up in `finally` or equivalent, including after failures and cancellations. Close every test tab, context, and browser instance you created, including the initial automation window. Never quit unrelated browsers or close the user's tabs.
+- Stop servers you started for testing and remove temporary profiles and captures. Keep a requested live preview running only while the user needs it. Verify cleanup before finishing without reopening the browser.
+
 ### Type Checking
 ```bash
 npm run typecheck
