@@ -1,16 +1,17 @@
 import { Code2 } from 'lucide-react';
-import Memoji from './Memoji.png';
+import { Portrait } from './portrait';
+import './duo.css';
 // import { FeaturedWork } from '../components/featured-work';
 import { Socials } from '../components/socials';
 
 export function Main() {
   return (
-    <div className='min-h-screen bg-gradient-to-br from-slate-50 via-slate-100 to-slate-200 dark:from-gray-900 dark:via-gray-950 dark:to-gray-950 transition-colors duration-500 motion-reduce:transition-none'>
-      <div className='max-w-6xl mx-auto px-6 py-16 md:py-24'>
+    <div className='hero min-h-screen bg-gradient-to-br from-slate-50 via-slate-100 to-slate-200 dark:from-gray-900 dark:via-gray-950 dark:to-gray-950 transition-colors duration-500 motion-reduce:transition-none'>
+      <div className='hero-shell max-w-6xl mx-auto px-6 py-16 md:py-24'>
         <header className='text-center'>
-          <div className='flex flex-col items-center gap-8'>
-            <div className='max-w-4xl'>
-              <div className='flex flex-row justify-between'>
+          <div className='hero-layout flex flex-col items-center gap-8'>
+            <div className='hero-copy max-w-4xl'>
+              <div className='hero-brand flex flex-row justify-between'>
                 <div className='inline-flex items-center gap-2 mb-6 text-slate-600 dark:text-slate-400'>
                   <Code2 size={20} />
                   <span className='font-display text-sm font-semibold tracking-[0.14em]'>
@@ -29,7 +30,7 @@ export function Main() {
 
               <h1 className='font-display text-5xl md:text-7xl font-bold text-slate-900 mb-6 leading-tight tracking-tight dark:text-slate-100'>
                 <span className='sm:whitespace-nowrap'>
-                  hi, i'm tyler <span className='rainbow-text mx-1'>rolan</span>{' '}
+                  <span className='hero-intro'>hi, i'm</span> tyler <span className='rainbow-text mx-1'>rolan</span>{' '}
                   corley
                 </span>
               </h1>
@@ -43,12 +44,8 @@ export function Main() {
               <Socials />
             </div>
 
-            <div className='flex-shrink-0'>
-              <img
-                src={Memoji}
-                alt='Tyler Corley Memoji'
-                className='w-48 h-48 lg:w-64 lg:h-64 object-contain'
-              />
+            <div className='hero-art flex-shrink-0'>
+              <Portrait />
             </div>
           </div>
         </header>

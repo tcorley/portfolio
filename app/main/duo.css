@@ -1,0 +1,138 @@
+.portrait-reaction {
+  position: absolute;
+  top: 5%;
+  right: 4%;
+  width: 23%;
+  transform: rotate(12deg);
+}
+
+.portrait-reaction svg {
+  width: 100%;
+  height: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .portrait img {
+    transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .portrait:active { scale: 0.97; }
+  .portrait-reaction { animation: pop 300ms cubic-bezier(0.23, 1, 0.32, 1); }
+
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(30%) rotate(-12deg) scale(0.9); }
+    60% { transform: translateY(-8%) rotate(16deg) scale(1.1); }
+  }
+}
+
+/* Safari resizes one continuous viewport when iPhone Duo opens or rotates. */
+@media (pointer: coarse) and (max-width: 1024px) {
+  .hero {
+    min-height: 100dvh;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right)
+      env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+
+  .hero-shell {
+    container-type: inline-size;
+    padding: 0;
+  }
+
+  .hero-layout {
+    display: grid;
+    min-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    grid-template-rows: auto 1fr;
+    gap: 0;
+    align-items: stretch;
+  }
+
+  .hero-copy {
+    padding: clamp(1rem, 4cqw, 2rem);
+    text-align: left;
+    align-self: center;
+  }
+
+  .hero-brand > * { margin-bottom: 0; }
+  .hero h1 {
+    margin: clamp(0.75rem, 2.2dvh, 1.5rem) 0;
+    font-size: clamp(2rem, 10.5cqw, 4.75rem);
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+
+  .hero h1 > span { white-space: normal; }
+  .hero-intro { display: block; font-size: 0.58em; margin-bottom: 0.2em; }
+  .hero h1 .rainbow-text { margin: 0; }
+  .hero p {
+    font-size: clamp(1rem, 2.4cqw, 1.25rem);
+    line-height: 1.35;
+    margin: 0 0 1rem;
+    text-wrap: pretty;
+  }
+
+  .hero-copy > :last-child {
+    justify-content: flex-start;
+    gap: 0.5rem;
+  }
+
+  .hero-copy a {
+    width: auto;
+    min-width: 44px;
+  }
+
+  .hero-art {
+    container-type: size;
+    display: grid;
+    place-items: center;
+    min-height: 10rem;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse at 12% 110%, #ffaf54 0 23%, transparent 23.3%),
+      radial-gradient(ellipse at 100% 0, #6044c0 0 32%, transparent 32.3%),
+      linear-gradient(130deg, #ff885b, #ea4168 55%, #903ba3);
+  }
+
+  .portrait img {
+    width: min(82cqmin, 24rem);
+    height: min(82cqmin, 24rem);
+    filter: drop-shadow(0 0.5rem 0.5rem #43173933);
+  }
+
+  .portrait:focus-visible { outline-color: white; }
+
+  @container (width < 720px) {
+    .hero-copy a { flex: 1; padding: 0; }
+    .hero-copy a > :last-child { display: none; }
+    .hero-copy a:first-child { flex: 2; }
+    .hero-copy a:first-child > :last-child { display: inline; }
+  }
+
+  @container (width >= 560px) {
+    .hero-layout { grid-template-rows: auto minmax(15rem, 1fr); }
+    .hero h1 { font-size: 10cqw; }
+  }
+
+  @media (orientation: landscape) {
+    @container (width >= 520px) {
+      .hero-layout {
+        grid-template-columns: 56% 44%;
+        grid-template-rows: auto;
+      }
+      .hero-copy { padding: clamp(0.875rem, 3cqw, 2rem); }
+      .hero h1 { font-size: min(8.5cqw, 11dvh); }
+      .hero h1 .rainbow-text { display: block; }
+      .hero-copy a { flex: 1; padding: 0; }
+      .hero-copy a > :last-child { display: none; }
+    }
+  }
+
+  @media (max-height: 490px) {
+    .hero h1 { font-size: 6cqw; margin: 0.65rem 0; }
+    .hero h1 .rainbow-text { display: inline; }
+    .hero p { font-size: 0.95rem; margin-bottom: 0.75rem; }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .hero .rainbow-text { background-image: linear-gradient(110deg, #ffbd66, #ff8094, #93b6ff) !important; }
+  }
+}
